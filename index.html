@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MENU — Proxy Mod</title>
+<style>
+:root{--bg:#090d18;--panel:#151d31;--panel2:#202b45;--line:#34415f;--orange:#ff603e;--orange2:#ff8a48;--muted:#8995b0;--white:#f4f6ff;--green:#37d68a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 75% 15%,#273c62 0,transparent 35%),linear-gradient(145deg,#090d18,#11182a 60%,#080b13);font-family:Arial,Helvetica,sans-serif;color:var(--white)}
+.shell{width:min(760px,100%);min-height:560px;background:rgba(12,17,30,.94);border:1px solid #34415c;border-radius:18px;box-shadow:0 24px 80px #0009,0 0 35px #ff633e12;display:flex;overflow:hidden}
+.sidebar{width:94px;flex:0 0 94px;background:#10182a;border-right:1px solid #2a3550;padding:20px 10px;display:flex;align-items:center;flex-direction:column;gap:12px}
+.brand{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--orange);font-weight:900;font-size:22px;background:#ff603e18;border:1px solid #ff603e55;margin-bottom:18px}
+.nav{width:100%;padding:13px 4px;border-radius:12px;text-align:center;color:var(--orange);background:linear-gradient(135deg,#ff603e22,#ff603e08);border:1px solid #ff603e55;font-size:11px;font-weight:800}
+.nav .ico{font-size:20px;display:block;margin-bottom:7px}
+.main{flex:1;min-width:0;padding:22px 25px 25px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.heading{display:flex;align-items:center;gap:10px}
+.mark{color:var(--orange);font-size:20px}
+h1{font-size:19px;letter-spacing:1.8px;margin:0;color:var(--orange);font-weight:900}
+.sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:5px}
+.status{display:flex;align-items:center;gap:9px;color:#ff795c;font-size:12px;font-weight:800}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green)}
+.iconbtn{border:0;background:transparent;color:#ff6a4c;font-size:20px;cursor:pointer;padding:4px}
+.card{background:linear-gradient(145deg,#202b44,#182238);border:1px solid #3a4968;border-radius:13px;padding:15px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:42px}
+.row + .row{margin-top:10px}
+.name{font-size:13px;font-weight:700}
+.desc{font-size:10px;color:var(--muted);margin-top:4px}
+.switch{position:relative;width:46px;height:25px;flex:0 0 46px;border:1px solid #53617d;border-radius:30px;background:#111a2c;cursor:pointer;transition:.2s}
+.switch:after{content:"";position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:#9aa5bd;transition:.2s}
+.switch.on{background:linear-gradient(90deg,#ef573b,#ff884b);border-color:#ff8b5b;box-shadow:0 0 13px #ff603e44}
+.switch.on:after{left:24px;background:white}
+.switch:disabled{opacity:.42;cursor:not-allowed}
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#9ca9c4;margin:2px 0 11px}
+.setting{position:relative;background:#26334f;border:1px solid #3a4968;border-radius:10px;padding:12px 13px;margin-top:9px;overflow:hidden}
+.setting.locked{opacity:.78}
+.setting-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setting-title{font-size:12px;font-weight:700}
+.premium{display:inline-flex;align-items:center;gap:5px;color:#ffc17a;background:#4a342b;border:1px solid #9b6040;border-radius:20px;padding:4px 8px;font-size:9px;font-weight:900;letter-spacing:.5px}
+.lock{font-size:12px}
+.control{margin-top:10px;display:flex;align-items:center;gap:10px}
+select,input[type=range]{width:100%;accent-color:var(--orange)}
+select{background:#151f34;color:#dfe6f7;border:1px solid #485775;border-radius:8px;padding:9px;font-size:12px}
+input[type=range]{cursor:not-allowed}
+.setting.locked:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#11182712);pointer-events:none}
+.value{font-size:11px;color:var(--orange2);min-width:42px;text-align:right;font-weight:800}
+.buy{width:100%;margin-top:14px;padding:13px;border:0;border-radius:10px;background:linear-gradient(100deg,#ff603e,#ff8b48);color:#1b1520;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 7px 20px #ff603e30}
+.note{font-size:10px;line-height:1.5;color:#8793ad;text-align:center;margin:12px 8px 0}
+.modal-wrap{display:none;position:fixed;inset:0;background:#02040bcc;place-items:center;padding:20px;z-index:5}
+.modal-wrap.show{display:grid}
+.modal{width:min(390px,100%);background:#172139;border:1px solid #52617e;border-radius:15px;padding:22px;box-shadow:0 20px 60px #000b}
+.modal h2{font-size:17px;color:var(--orange);margin:0 0 10px}
+.modal p{font-size:12px;line-height:1.6;color:#c0c9dc}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions button{flex:1;padding:11px;border-radius:8px;border:1px solid #465574;background:#25324d;color:white;font-weight:700;cursor:pointer}
+.modal-actions .primary{background:var(--orange);color:#17121b;border:0}
+@media(max-width:560px){body{padding:10px}.shell{min-height:calc(100vh - 20px);border-radius:13px}.sidebar{width:68px;flex-basis:68px;padding:16px 7px}.main{padding:17px 13px}.brand{width:40px;height:40px}.card{padding:12px}.status{font-size:10px}.sub{font-size:9px}}
+
+input.premium-range{
+  appearance:none;-webkit-appearance:none;height:6px;border-radius:8px;
+  background:#46536d;outline:none;touch-action:pan-y;cursor:pointer;
+}
+input.premium-range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;
+  background:#fff;border:2px solid #dce4f5;box-shadow:0 2px 8px #0005;
+}
+input.premium-range::-moz-range-thumb{
+  width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #dce4f5;
+  box-shadow:0 2px 8px #0005;
+}
+input.premium-range:disabled{cursor:not-allowed;opacity:.55}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">HV</div>
+    <div class="nav"><span class="ico">⌖</span>AIMBOT</div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="heading"><span class="mark">◇</span><div><h1>PROXY</h1><div class="sub">PROXY MOD • MENU OB56</div></div></div>
+      <div class="status"><span class="dot"></span> PROXY MOD <button class="iconbtn" title="Giao diện">☾</button><button class="iconbtn" id="closeBtn" title="Đóng">×</button></div>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div><div class="name">Nhẹ Tâm</div><div class="desc">Thiết Lập Miễn Phí</div></div>
+        <button class="switch" id="mainSwitch" role="switch" aria-checked="false" aria-label="Bật Nhẹ Tâm"></button>
+      </div>
+    </section>
+
+    <div class="section-label">Thiết lập nâng cao <span style="color:#ff9b62">• PREMIUM</span></div>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">Phương thức</span><span class="premium">♛ PREMIUM <span class="lock">🔒</span></span></div>
+      <div class="control"><select disabled><option>Silent</option><option>Assist</option><option>Legit</option></select></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">AimBot</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><button class="switch" disabled aria-label="AimBot"></button></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">AimLock</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><button class="switch" disabled aria-label="AimLock"></button></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">Aim Head</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><button class="switch" disabled aria-label="Aim Head"></button></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">Bán Kính FOV</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><input class="premium-range" type="range" min="0" max="400" step="1" value="150" disabled><span class="value">150 px</span></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">Tỷ Lệ Vào Đầu</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><input class="premium-range" type="range" min="0" max="100" step="1" value="25" disabled><span class="value">25%</span></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">Tối Ưu Máy</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><input class="premium-range" type="range" min="0" max="100" step="1" value="25" disabled><span class="value">25%</span></div>
+    </section>
+
+    <section class="setting locked">
+      <div class="setting-head"><span class="setting-title">ANTIBAND</span><span class="premium">🔒 PREMIUM</span></div>
+      <div class="control"><button class="switch" disabled aria-label="ANTIBAND"></button></div>
+    </section>
+
+    <button class="buy" id="buyBtn">♛ MỞ KHÓA PREMIUM</button>
+    <p class="note">Proxy Mod là dạng Menu được phát triển bởi Admin Hắc Vê nhằm mục đích hỗ trợ kéo tâm phù hợp với phiên bản OB56 cho 3 loại Free Fire - Free Fire Max - Free Fire VN</p>
+  </main>
+</div>
+<div id="exitScreen" style="display:none;min-height:100vh;place-items:center;text-align:center;padding:24px">
+  <div style="max-width:360px;background:#151d31;border:1px solid #34415f;border-radius:16px;padding:26px">
+    <div style="font-size:30px;color:#ff603e;margin-bottom:12px">✕</div>
+    <h2 style="margin:0 0 10px;color:#ff704e">Đóng Menu Proxy Mod</h2>
+    <p style="color:#aab5cb;font-size:13px;line-height:1.5"> Menu Proxy Mod đã thoát</p>
+    <button class="buy" id="reopenBtn">MỞ LẠI MENU</button>
+  </div>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal">
+    <h2>♛ MỞ KHÓA CHỨC NĂNG PREMIUM</h2>
+    <p>Các tuỳ chọn thiết lập nâng cao đang bị khoá, hãy liên hệ Admin mua Key kích hoạt để mở khoá các chức năng nhé !
+
+Zalo Admin : 0972552133 - Key 1 Ngày : 20k - Key 7 Ngày : 70K - Key 30 Ngày : 150K</p>
+    <p style="color:#ffb17c">Vui Lòng Bấm “Nhập mã kích hoạt” Để Thực Hiện</p>
+    <div class="modal-actions"><button id="cancelBtn">Đóng</button><button class="primary" id="codeBtn">Nhập mã kích hoạt</button></div>
+  </div>
+</div>
+<div class="modal-wrap" id="keyWrap">
+  <div class="modal">
+    <h2>⌁ NHẬP MÃ KÍCH HOẠT</h2>
+    <p>Nhập mã kích hoạt để mở khoá các tính năng nâng cao  Lưu ý : 1 thiết bị / 1 Key</p>
+    <input id="keyInput" type="text" autocomplete="off" placeholder="Nhập Key vào tại đây..." style="width:100%;padding:13px;border-radius:9px;border:1px solid #52617e;background:#10192c;color:#fff;font-size:14px;text-transform:uppercase">
+    <p id="keyMessage" style="min-height:18px;color:#ffad79;margin-bottom:0"></p>
+    <div class="modal-actions"><button id="keyCancelBtn">Hủy</button><button class="primary" id="activateBtn">Kích hoạt</button></div>
+  </div>
+</div>
+
+<script>
+const mainSwitch=document.getElementById('mainSwitch');
+const modal=document.getElementById('modalWrap');
+const keyWrap=document.getElementById('keyWrap');
+const keyInput=document.getElementById('keyInput');
+const keyMessage=document.getElementById('keyMessage');
+const shell=document.querySelector('.shell');
+const exitScreen=document.getElementById('exitScreen');
+
+// Demo keys: expiry is tracked separately in each browser's local storage.
+const PREMIUM_KEYS={
+  "NEKO-1D-144BF522": 1,
+  "NEKO-7D-DCBAC792": 7,
+  "NEKO-30D-BE4DE20A": 30
+};
+const STORAGE_KEY='neko_mod_premium_expiry_v1';
+
+function getExpiry(){
+  const value=Number(localStorage.getItem(STORAGE_KEY)||0);
+  return Number.isFinite(value)?value:0;
+}
+function premiumActive(){return getExpiry()>Date.now();}
+function formatRemaining(ms){
+  const total=Math.max(0,Math.floor(ms/1000));
+  const days=Math.floor(total/86400);
+  const hours=Math.floor((total%86400)/3600);
+  const minutes=Math.floor((total%3600)/60);
+  const seconds=total%60;
+  return `${days} ngày ${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+}
+function setSwitch(button,on){
+  button.classList.toggle('on',on);
+  button.setAttribute('aria-checked',String(on));
+}
+function wirePremiumSwitches(){
+  document.querySelectorAll('.setting .switch').forEach(button=>{
+    button.setAttribute('role','switch');
+    button.setAttribute('aria-checked','false');
+    button.addEventListener('click',()=>{
+      if(button.disabled || !premiumActive())return;
+      setSwitch(button,!button.classList.contains('on'));
+    });
+  });
+}
+function wireSliders(){
+  document.querySelectorAll('.premium-range').forEach(range=>{
+    const output=range.parentElement.querySelector('.value');
+    const update=()=>{
+      const value=Number(range.value);
+      output.textContent=range.max==='400'?`${value} px`:`${value}%`;
+      const min=Number(range.min), max=Number(range.max);
+      const pct=((value-min)/(max-min))*100;
+      range.style.background=`linear-gradient(to right,#ff603e 0%,#ff603e ${pct}%,#46536d ${pct}%,#46536d 100%)`;
+    };
+    range.addEventListener('input',update);
+    range.addEventListener('change',update);
+    update();
+  });
+}
+function applyPremium(){
+  const active=premiumActive();
+  document.querySelectorAll('.setting').forEach(card=>{
+    card.classList.toggle('locked',!active);
+    const badge=card.querySelector('.premium');
+    if(badge){
+      badge.textContent=active?'✓ PREMIUM ĐÃ MỞ':'🔒 PREMIUM';
+      badge.style.color=active?'#7cf0b2':'';
+      badge.style.background=active?'#173c35':'';
+      badge.style.borderColor=active?'#328d70':'';
+    }
+    card.querySelectorAll('select, input, .switch').forEach(control=>{
+      control.disabled=!active;
+    });
+  });
+  const section=document.querySelector('.section-label');
+  if(active){
+    section.innerHTML='THIẾT LẬP NÂNG CAO <span style="color:#7cf0b2">• PREMIUM ĐÃ MỞ</span> <span id="premiumCountdown" style="display:block;font-size:10px;margin-top:6px;color:#7cf0b2"></span>';
+    updateCountdown();
+  }else{
+    section.innerHTML='THIẾT LẬP NÂNG CAO <span style="color:#ff9b62">• PREMIUM</span>';
+    // Re-lock and reset premium switches to OFF when the subscription expires.
+    document.querySelectorAll('.setting .switch').forEach(button=>setSwitch(button,false));
+  }
+  document.getElementById('buyBtn').textContent=active?'♛ KIỂM TRA THỜI HẠN PREMIUM':'♛ MỞ KHÓA PREMIUM';
+}
+function updateCountdown(){
+  const el=document.getElementById('premiumCountdown');
+  if(!el)return;
+  const remaining=getExpiry()-Date.now();
+  if(remaining<=0){applyPremium();return;}
+  el.textContent='THỜI GIAN CÒN LẠI: '+formatRemaining(remaining);
+}
+
+// Main Aimbot toggle is independent from premium controls.
+mainSwitch.addEventListener('click',()=>{
+  setSwitch(mainSwitch,!mainSwitch.classList.contains('on'));
+  mainSwitch.setAttribute('aria-label',mainSwitch.classList.contains('on')?'Tắt Aimbot':'Bật Aimbot');
+});
+
+document.getElementById('buyBtn').addEventListener('click',()=>{
+  if(premiumActive()){applyPremium();return;}
+  modal.classList.add('show');
+});
+document.getElementById('cancelBtn').addEventListener('click',()=>modal.classList.remove('show'));
+document.getElementById('codeBtn').addEventListener('click',()=>{
+  modal.classList.remove('show');
+  keyInput.value='';
+  keyMessage.textContent='';
+  keyWrap.classList.add('show');
+  setTimeout(()=>keyInput.focus(),50);
+});
+document.getElementById('keyCancelBtn').addEventListener('click',()=>keyWrap.classList.remove('show'));
+document.getElementById('activateBtn').addEventListener('click',()=>{
+  const code=keyInput.value.trim().toUpperCase();
+  const days=PREMIUM_KEYS[code];
+  if(!days){
+    keyMessage.textContent='Key không hợp lệ, Vui lòng kiểm tra lại !';
+    keyMessage.style.color='#ff806e';
+    return;
+  }
+  const expiry=Date.now()+days*24*60*60*1000;
+  localStorage.setItem(STORAGE_KEY,String(expiry));
+  keyMessage.textContent=`Kích hoạt thành công - Thời Gian ${days} ngày.`;
+  keyMessage.style.color='#7cf0b2';
+  applyPremium();
+  setTimeout(()=>keyWrap.classList.remove('show'),900);
+});
+keyInput.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('activateBtn').click()});
+[modal,keyWrap].forEach(layer=>layer.addEventListener('click',e=>{if(e.target===layer)layer.classList.remove('show')}));
+document.getElementById('closeBtn').addEventListener('click',()=>{
+  shell.style.display='none';
+  exitScreen.style.display='grid';
+});
+document.getElementById('reopenBtn').addEventListener('click',()=>{
+  exitScreen.style.display='none';
+  shell.style.display='flex';
+});
+
+wirePremiumSwitches();
+wireSliders();
+applyPremium();
+setInterval(updateCountdown,1000);
+</script>
+</body>
+</html>
